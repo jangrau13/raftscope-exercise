@@ -195,9 +195,9 @@
               <strong>Create exercise</strong> freezes the paused simulation as the stage your partner
               has to reason about. Fill this in, press <strong>Set question and continue the run</strong>,
               run the simulation until the solution becomes visible, then press
-              <strong>Export challenge</strong>: the exercise server saves the exercise as
-              <code>exercises/&lt;name&gt;.json</code> in your repository, or downloads the JSON file
-              if no server is running.
+              <strong>Export challenge</strong>: it downloads the exercise as
+              <code>&lt;name&gt;.json</code>. Commit the file to <code>exercises/</code> of the site
+              repository to add it to <strong>Import challenge</strong>.
             </p>
             <div class="form-group form-group-sm">
               <label class="control-label" for="exercise-name">Exercise name (used as the file name)</label>
@@ -366,7 +366,7 @@
             <h4 class="modal-title">Import a challenge</h4>
           </div>
           <div class="modal-body">
-            <p class="rs-note">These challenges are in the exercises directory the server watches. For a file stored elsewhere, use Upload a JSON file.</p>
+            <p class="rs-note">These challenges are in the exercises directory of the site. For a file stored on your computer, use Upload a JSON file.</p>
             <div id="exercise-import-list" class="list-group"></div>
           </div>
           <div class="modal-footer">

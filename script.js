@@ -1253,21 +1253,8 @@ $('#logs-image').click(function() {
   return false;
 });
 
-// Sends the finished exercise to the server (python server.py), which saves
-// it as exercises/<name>.json in the assignment repository. The browser also
-// downloads the file, whether or not a server is reachable.
-var exercisePost = function(exercise, done, fail) {
-  fetch('/api/challenges/' + encodeURIComponent(exercise.name), {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify(exercise),
-  }).then(function(res) {
-    if (!res.ok)
-      throw new Error('HTTP ' + res.status);
-    return res.json();
-  }).then(done).catch(fail);
-};
-
+// The site is static (GitHub Pages): the finished exercise is downloaded as
+// <name>.json, to be committed to exercises/ of the site repository.
 var exerciseExport = function() {
   playback.pause();
   if (exerciseAuthoring.question === null) {
@@ -1285,23 +1272,13 @@ var exerciseExport = function() {
     stage: exerciseAuthoring.stage,
     solution: state.exportToString(),
   };
-  exercisePost(exercise, function() {
-    exerciseDownload(exercise);
-    exerciseNotice = 'Challenge "' + exercise.name + '" saved by the server as ' +
-                    'exercises/' + exercise.name + '.json and downloaded - ' +
-                    'commit the file in exercises/ to your repository.';
-    exerciseAuthoring = null;
-    resetExerciseCreateForm();
-    updateExerciseControls();
-  }, function() {
-    exerciseDownload(exercise);
-    exerciseNotice = 'No server reachable: challenge "' + exercise.name +
-                    '" downloaded as ' + exercise.name + '.json - save it in ' +
-                    'exercises/ and commit it to your repository.';
-    exerciseAuthoring = null;
-    resetExerciseCreateForm();
-    updateExerciseControls();
-  });
+  exerciseDownload(exercise);
+  exerciseNotice = 'Challenge "' + exercise.name + '" downloaded as ' +
+                  exercise.name + '.json - commit it to exercises/ to add it ' +
+                  'to Import challenge.';
+  exerciseAuthoring = null;
+  resetExerciseCreateForm();
+  updateExerciseControls();
 };
 
 var exerciseArrive = function() {
@@ -1472,30 +1449,15 @@ var fetchJson = function(url) {
   });
 };
 
-// URL of a single challenge, set by whichever source listed the challenges.
-var challengeUrl = null;
+var challengeUrl = function(name) {
+  return 'exercises/' + encodeURIComponent(name) + '.json';
+};
 
-// Lists the exercises the server has in exercises/ and opens a picker.
-// Without the server (a static host such as GitHub Pages), the list comes
-// from exercises/index.json next to the page and each challenge from
-// exercises/<name>.json. Without either (page opened as a file), falls back
-// to a file selection.
+// Lists the exercises in exercises/index.json, written by the deploy
+// workflow, and opens a picker. Without it (page opened as a file), falls
+// back to a file selection.
 var exerciseImportList = function() {
-  fetchJson('/api/challenges')
-    .then(function(data) {
-      challengeUrl = function(name) {
-        return '/api/challenges/' + encodeURIComponent(name);
-      };
-      return data;
-    })
-    .catch(function() {
-      return fetchJson('exercises/index.json').then(function(data) {
-        challengeUrl = function(name) {
-          return 'exercises/' + encodeURIComponent(name) + '.json';
-        };
-        return data;
-      });
-    })
+  fetchJson('exercises/index.json')
     .then(function(data) {
       renderExerciseImportModal(data.exercises);
     })
@@ -1509,8 +1471,8 @@ var renderExerciseImportModal = function(listing) {
   list.empty();
   if (listing.length === 0) {
     list.append($('<li class="list-group-item text-muted"></li>')
-      .text('No challenges on the server yet. Export one first, or place a ' +
-            "partner's exercise file in the exercises directory."));
+      .text('No challenges on the site yet. Commit an exported exercise ' +
+            'file to the exercises directory, or upload a JSON file.'));
     $('#modal-exercise-import').modal('show');
     return;
   }
@@ -1525,7 +1487,7 @@ var renderExerciseImportModal = function(listing) {
         fetchJson(challengeUrl(entry.name))
           .then(function(exercise) {
             if (!exerciseIsValid(exercise)) {
-              alert('The challenge "' + entry.name + '" on the server is not valid.');
+              alert('The challenge "' + entry.name + '" is not a valid exercise.');
               return;
             }
             $('#modal-exercise-import').modal('hide');
@@ -1533,7 +1495,7 @@ var renderExerciseImportModal = function(listing) {
             exerciseStage(exercise);
           })
           .catch(function() {
-            alert('Could not load the challenge "' + entry.name + '" from the server.');
+            alert('Could not load the challenge "' + entry.name + '".');
           });
         return false;
       })
