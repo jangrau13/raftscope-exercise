@@ -978,25 +978,6 @@ $(window).keyup(function(e) {
       render.update();
       $('.modal').modal('hide');
     }
-  } else if (e.keyCode == 'T'.charCodeAt(0)) {
-    state.fork();
-    raft.spreadTimers(state.current);
-    state.save();
-    render.update();
-    $('.modal').modal('hide');
-  } else if (e.keyCode == 'A'.charCodeAt(0)) {
-    state.fork();
-    raft.alignTimers(state.current);
-    state.save();
-    render.update();
-    $('.modal').modal('hide');
-  } else if (e.keyCode == 'L'.charCodeAt(0)) {
-    state.fork();
-    playback.pause();
-    raft.setupLogReplicationScenario(state.current);
-    state.save();
-    render.update();
-    $('.modal').modal('hide');
   } else if (e.keyCode == 'B'.charCodeAt(0)) {
     state.fork();
     raft.resumeAll(state.current);
