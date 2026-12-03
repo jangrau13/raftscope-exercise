@@ -267,7 +267,8 @@ var serverActions = [
   ['stop', raft.stop],
   ['resume', raft.resume],
   ['restart', raft.restart],
-  ['time out', raft.timeout],
+  // No 'time out' action: elections start only when a server's own
+  // randomized election timer runs out, as in a real cluster.
   ['request', function(model, server) {
     var value = requestValue();
     if (value !== null)
